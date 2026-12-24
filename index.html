@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فيصل عم المجال كله</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --correct: #10b981;
+      --wrong: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1e293b, #0f172a);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+    }
+    h1 { margin: 0 0 8px; font-size: 1.9rem; color: var(--accent); }
+    .subtitle { margin: 0 0 24px; color: var(--muted); font-size: 0.95rem; }
+    .option-group { text-align: right; margin-bottom: 18px; }
+    .option-group label { display: block; margin-bottom: 8px; font-weight: bold; font-size: 0.95rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      flex: 1;
+      min-width: 90px;
+      padding: 10px 12px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .chip.active { background: var(--accent); color: #0f172a; font-weight: bold; border-color: var(--accent); }
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      margin-top: 10px;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .badge { background: #0f172a; padding: 6px 12px; border-radius: 999px; font-weight: bold; color: var(--accent); }
+    .timer-bar {
+      width: 100%;
+      height: 8px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .timer-fill { height: 100%; width: 100%; background: var(--accent); transition: width 0.2s linear; }
+    .question-text { font-size: 1.25rem; line-height: 1.6; margin-bottom: 22px; min-height: 60px; }
+    .answers { display: grid; gap: 10px; }
+    .answer-btn {
+      padding: 14px 16px;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .answer-btn:hover:not(:disabled) { border-color: var(--accent); background: #172033; }
+    .answer-btn.correct { background: var(--correct); border-color: var(--correct); color: #fff; font-weight: bold; }
+    .answer-btn.wrong { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+    .hidden { display: none; }
+    .score-big { font-size: 3rem; font-weight: bold; color: var(--accent); margin: 12px 0; }
+    .best-score { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="start-screen">
+      <h1>فيصل عم المجال كله</h1>
+      <p class="subtitle">اختبر سرعتك ومعلوماتك وأثبت إنك فعلاً عم المجال</p>
+      <div class="option-group">
+        <label>اختر المجال:</label>
+        <div class="chips" id="category-chips">
+          <button class="chip active" data-val="all">الكل</button>
+          <button class="chip" data-val="general">ثقافة عامة</button>
+          <button class="chip" data-val="tech">تقنية</button>
+          <button class="chip" data-val="math">رياضيات</button>
+          <button class="chip" data-val="riddle">ألغاز</button>
+        </div>
+      </div>
+      <div class="option-group">
+        <label>مستوى الصعوبة:</label>
+        <div class="chips" id="difficulty-chips">
+          <button class="chip" data-val="easy">سهل</button>
+          <button class="chip active" data-val="medium">متوسط</button>
+          <button class="chip" data-val="hard">صعب</button>
+        </div>
+      </div>
+      <div class="option-group">
+        <label>عدد الأسئلة:</label>
+        <div class="chips" id="count-chips">
+          <button class="chip active" data-val="5">5</button>
+          <button class="chip" data-val="10">10</button>
+          <button class="chip" data-val="15">15</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="startGame()">ابدأ التحدي</button>
+      <div class="best-score" id="best-score-display">أعلى نتيجة محفوظة: 0</div>
+    </div>
+    <div id="game-screen" class="hidden">
+      <div class="top-bar">
+        <span id="progress-text">سؤال 1 من 5</span>
+        <span class="badge" id="score-text">النقاط: 0</span>
+      </div>
+      <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+      <div class="question-text" id="question-text"></div>
+      <div class="answers" id="answers-container"></div>
+    </div>
+    <div id="result-screen" class="hidden">
+      <h1>انتهى التحدي!</h1>
+      <div class="score-big" id="final-score">0</div>
+      <p class="subtitle" id="result-message"></p>
+      <button class="btn-primary" onclick="startGame()">العب مرة ثانية</button>
+      <button class="btn-secondary" onclick="goHome()">تغيير الخيارات</button>
+    </div>
+  </div>
+  <script>
+    const questionsBank = [
+      { c: 'general', q: 'ما هي عاصمة المملكة العربية السعودية؟', a: ['الرياض', 'جدة', 'الدمام', 'مكة'], correct: 0 },
+      { c: 'general', q: 'كم عدد قارات العالم؟', a: ['5', '6', '7', '8'], correct: 2 },
+      { c: 'general', q: 'ما هو أكبر محيط على وجه الأرض؟', a: ['الأطلسي', 'الهادي', 'الهندي', 'المتجمد الشمالي'], correct: 1 },
+      { c: 'general', q: 'في أي سنة ميلادية توحدت المملكة العربية السعودية؟', a: ['1920', '1932', '1945', '1950'], correct: 1 },
+      { c: 'general', q: 'ما هو الكوكب المعروف بالكوكب الأحمر؟', a: ['المشتري', 'عطارد', 'المريخ', 'زحل'], correct: 2 },
+      { c: 'tech', q: 'ماذا تعني اختصاراً كلمة CPU؟', a: ['وحدة المعالجة المركزية', 'ذاكرة التخزين', 'لوحة المفاتيح', 'كرت الشاشة'], correct: 0 },
+      { c: 'tech', q: 'أي لغة تُستخدم بشكل أساسي لبناء هيكل صفحات الويب؟', a: ['Python', 'HTML', 'C++', 'SQL'], correct: 1 },
+      { c: 'tech', q: 'ما هو اسم نظام التشغيل الخاص بهواتف آيفون؟', a: ['Android', 'Windows', 'iOS', 'Linux'], correct: 2 },
+      { c: 'tech', q: 'كم بت (bit) في البايت (Byte) الواحد؟', a: ['4', '8', '16', '32'], correct: 1 },
+      { c: 'tech', q: 'أي شركة طورت محرك البحث جوجل؟', a: ['أبل', 'مايكروسوفت', 'جوجل', 'ميتا'], correct: 2 },
+      { c: 'riddle', q: 'شيء كلما أخذت منه كبر، فما هو؟', a: ['الحفرة', 'البالون', 'الكتاب', 'الجبل'], correct: 0 },
+      { c: 'riddle', q: 'له أسنان ولا يعض، ما هو؟', a: ['المشط', 'المنشار الكهربائي', 'القلم', 'الباب'], correct: 0 },
+      { c: 'riddle', q: 'يمشي بدون أرجل ويبكي بدون عيون، ما هو؟', a: ['السحاب', 'النهر', 'الريح', 'الساعة'], correct: 0 },
+      { c: 'riddle', q: 'ما هو الشيء الذي تراه في الليل 3 مرات وفي النهار مرة واحدة؟', a: ['حرف اللام', 'القمر', 'النجم', 'الظل'], correct: 0 },
+      { c: 'riddle', q: 'بيت ليس فيه أبواب ولا نوافذ، ما هو؟', a: ['البيضة', 'البيت الشعري', 'الخيمة', 'السيارة'], correct: 1 }
+    ];
+    let selectedCategory = 'all';
+    let selectedDifficulty = 'medium';
+    let selectedCount = 5;
+    let currentQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 100;
+
+    const bestKey = 'faisal_game_best';
+    function updateBestScoreDisplay() {
+      const best = localStorage.getItem(bestKey) || 0;
+      document.getElementById('best-score-display').textContent = `أعلى نتيجة محفوظة: ${best}`;
+    }
+    updateBestScoreDisplay();
+
+    function setupChips(containerId, callback) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll('.chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          callback(btn.dataset.val);
+        });
+      });
+    }
+    setupChips('category-chips', val => selectedCategory = val);
+    setupChips('difficulty-chips', val => selectedDifficulty = val);
+    setupChips('count-chips', val => selectedCount = Number(val));
+
+    function generateMathQuestion(diff) {
+      let max = diff === 'easy' ? 12 : diff === 'medium' ? 30 : 80;
+      const a = Math.floor(Math.random() * max) + 2;
+      const b = Math.floor(Math.random() * max) + 2;
+      const ops = diff === 'easy' ? ['+', '-'] : ['+', '-', '×'];
+      const op = ops[Math.floor(Math.random() * ops.length)];
+      let ans;
+      if (op === '+') ans = a + b;
+      else if (op === '-') ans = a - b;
+      else ans = a * b;
+      const choices = new Set([ans]);
+      while (choices.size < 4) {
+        const offset = Math.floor(Math.random() * 11) - 5;
+        if (offset !== 0) choices.add(ans + offset);
+      }
+      const arr = Array.from(choices).sort(() => Math.random() - 0.5);
+      return { c: 'math', q: `كم ناتج: ${a} ${op} ${b} ؟`, a: arr.map(String), correct: arr.indexOf(ans) };
+    }
+
+    function startGame() {
+      score = 0;
+      currentIndex = 0;
+      let pool = selectedCategory === 'all'
+        ? [...questionsBank]
+        : questionsBank.filter(q => q.c === selectedCategory);
+      if (selectedCategory === 'math') {
+        pool = [];
+        for (let i = 0; i < selectedCount; i++) pool.push(generateMathQuestion(selectedDifficulty));
+      } else if (selectedCategory === 'all') {
+        for (let i = 0; i < 6; i++) pool.push(generateMathQuestion(selectedDifficulty));
+      }
+      pool.sort(() => Math.random() - 0.5);
+      while (pool.length < selectedCount) pool.push(generateMathQuestion(selectedDifficulty));
+      currentQuestions = pool.slice(0, selectedCount);
+      document.getElementById('start-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      clearInterval(timer);
+      const item = currentQuestions[currentIndex];
+      document.getElementById('progress-text').textContent = `سؤال ${currentIndex + 1} من ${currentQuestions.length}`;
+      document.getElementById('score-text').textContent = `النقاط: ${score}`;
+      document.getElementById('question-text').textContent = item.q;
+      const answersDiv = document.getElementById('answers-container');
+      answersDiv.innerHTML = '';
+      item.a.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'answer-btn';
+        btn.textContent = opt;
+        btn.onclick = () => selectAnswer(idx, btn);
+        answersDiv.appendChild(btn);
+      });
+      const totalSeconds = selectedDifficulty === 'easy' ? 15 : selectedDifficulty === 'medium' ? 10 : 7;
+      timeLeft = 100;
+      const step = 100 / (totalSeconds * 10);
+      const fill = document.getElementById('timer-fill');
+      fill.style.width = '100%';
+      timer = setInterval(() => {
+        timeLeft -= step;
+        fill.style.width = `${Math.max(timeLeft, 0)}%`;
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          revealCorrect(-1);
+        }
+      }, 100);
+    }
+
+    function selectAnswer(idx, btn) {
+      clearInterval(timer);
+      const item = currentQuestions[currentIndex];
+      if (idx === item.correct) {
+        btn.classList.add('correct');
+        score += 10 + Math.round(timeLeft / 10);
+      } else {
+        btn.classList.add('wrong');
+      }
+      revealCorrect(idx);
+    }
+
+    function revealCorrect(selectedIdx) {
+      const item = currentQuestions[currentIndex];
+      const buttons = document.querySelectorAll('.answer-btn');
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === item.correct) b.classList.add('correct');
+      });
+      setTimeout(() => {
+        currentIndex++;
+        if (currentIndex < currentQuestions.length) showQuestion();
+        else endGame();
+      }, 900);
+    }
+
+    function endGame() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+      document.getElementById('final-score').textContent = score;
+      const best = Number(localStorage.getItem(bestKey) || 0);
+      if (score > best) {
+        localStorage.setItem(bestKey, score);
+        updateBestScoreDisplay();
+      }
+      const maxPossible = currentQuestions.length * 20;
+      let msg = '';
+      if (score >= maxPossible * 0.75) msg = 'كفو! فيصل فعلاً عم المجال كله 🔥';
+      else if (score >= maxPossible * 0.45) msg = 'أداء ممتاز، باقي لك شوي وتتصدر المجال!';
+      else msg = 'بداية حلوة، جرب مرة ثانية وبتجيب نتيجة أعلى!';
+      document.getElementById('result-message').textContent = msg;
+    }
+
+    function goHome() {
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('start-screen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
